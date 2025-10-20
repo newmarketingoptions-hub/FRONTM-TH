@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Backgammon</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; }
+    #board { display: grid; grid-template-columns: repeat(12, 50px); grid-gap: 2px; margin: 20px auto; width: 620px; }
+    .point { width: 50px; height: 150px; border: 1px solid black; position: relative; }
+    .piece { width: 40px; height: 40px; border-radius: 50%; position: absolute; left: 5px; cursor: pointer; }
+    .white { background: white; border: 1px solid black; }
+    .black { background: black; }
+    #dice { margin: 20px; }
+    #info { margin: 10px; }
+  </style>
+</head>
+<body>
+
+<h1>Backgammon (Basic)</h1>
+<div id="board"></div>
+<div id="dice">
+  <button onclick="rollDice()">Roll Dice</button>
+  <span id="diceResult"></span>
+</div>
+<div id="info"></div>
+
+<script>
+const board = document.getElementById('board');
+const info = document.getElementById('info');
+let points = Array(24).fill([]); // 24 points
+let turn = 'white';
+let dice = [];
+
+function initBoard() {
+  board.innerHTML = '';
+  for(let i=0;i<24;i++) {
+    let div = document.createElement('div');
+    div.classList.add('point');
+    div.dataset.index = i;
+    div.onclick = () => movePiece(i);
+    board.appendChild(div);
+  }
+
+  // Initial piece setup
+  points[0] = ['white','white'];
+  points[11] = ['white','white','white','white','white'];
+  points[23] = ['black','black'];
+  points[12] = ['black','black','black','black','black'];
+  drawBoard();
+}
+
+function drawBoard() {
+  for(let i=0;i<24;i++) {
+    let div = board.children[i];
+    div.innerHTML = '';
+    let stack = points[i];
+    stack.forEach((color, idx) => {
+      let piece = document.createElement('div');
+      piece.classList.add('piece', color);
+      piece.style.top = `${idx*20}px`;
+      div.appendChild(piece);
+    });
+  }
+  info.innerText = `Turn: ${turn}`;
+}
+
+function rollDice() {
+  dice = [Math.floor(Math.random()*6)+1, Math.floor(Math.random()*6)+1];
+  document.getElementById('diceResult').innerText = `Dice: ${dice[0]}, ${dice[1]}`;
+}
+
+function movePiece(targetIndex) {
+  if(dice.length === 0) { alert('Roll dice first!'); return; }
+  // Simple move: find a piece of current turn and move by dice[0] or dice[1]
+  let pieceIndex = points.findIndex(stack => stack[stack.length-1] === turn);
+  if(pieceIndex === -1) { alert('No pieces to move'); return; }
+  let distance = dice[0]; // For simplicity, we just use dice[0]
+  let dest = turn === 'white' ? pieceIndex + distance : pieceIndex - distance;
+  if(dest < 0 || dest > 23) { alert('Cannot move off board'); return; }
+  // Check hitting
+  if(points[dest].length === 1 && points[dest][0] !== turn) {
+    points[dest] = [turn];
+  } else {
+    points[dest].push(turn);
+  }
+  points[pieceIndex].pop();
+  dice.shift(); // use this die
+  drawBoard();
+}
+
+initBoard();
+</script>
+</body>
+</html>
